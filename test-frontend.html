@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست فرانت‌اند</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>تست اتصال به API</h1>
+    <div id="results"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8084';
+        const results = document.getElementById('results');
+
+        function addResult(message, isSuccess = true) {
+            const div = document.createElement('div');
+            div.className = `test-result ${isSuccess ? 'success' : 'error'}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+
+        async function testAPI() {
+            try {
+                // Test health endpoint
+                const healthResponse = await fetch(`${API_BASE_URL}/health`);
+                if (healthResponse.ok) {
+                    addResult('✅ Health endpoint working');
+                } else {
+                    addResult('❌ Health endpoint failed', false);
+                }
+
+                // Test categories
+                const categoriesResponse = await fetch(`${API_BASE_URL}/api/public/categories`);
+                if (categoriesResponse.ok) {
+                    const categories = await categoriesResponse.json();
+                    addResult(`✅ Categories loaded: ${categories.length} items`);
+                } else {
+                    addResult('❌ Categories endpoint failed', false);
+                }
+
+                // Test menu with subdomain header
+                const menuResponse = await fetch(`${API_BASE_URL}/api/public/menu`, {
+                    headers: {
+                        'X-Tenant-Subdomain': 'demo'
+                    }
+                });
+                if (menuResponse.ok) {
+                    const menu = await menuResponse.json();
+                    addResult(`✅ Menu loaded: ${menu.length} items`);
+                } else {
+                    addResult('❌ Menu endpoint failed', false);
+                }
+
+            } catch (error) {
+                addResult(`❌ API connection failed: ${error.message}`, false);
+            }
+        }
+
+        testAPI();
+    </script>
+</body>
+</html>
